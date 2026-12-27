@@ -1,0 +1,23 @@
+# зависимости и артефакты сборки
+node_modules/
+web-ext-artifacts/
+*.xpi
+*.zip
+.vscode/
+
+# локальные секреты и ключи
+.env
+.env.*
+*.session
+*.session-journal
+*.pem
+*.key
+
+# логи и системный мусор
+*.log
+.DS_Store
+Thumbs.db
+
+# временные файлы тестов и скриншотов
+tests/tmp/
+store/screenshots-tmp/

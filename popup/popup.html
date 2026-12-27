@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media Grab</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="mg-logo-ring" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#5bff3f"/>
+              <stop offset="1" stop-color="#1fbf10"/>
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="13.2" fill="rgba(57,255,20,0.07)" stroke="url(#mg-logo-ring)" stroke-width="2"/>
+          <path d="M16 8.5v10.4l3.4-3.4 1.8 1.8L16 22.8l-5.2-5.5 1.8-1.8 3.4 3.4V8.5z" fill="#39FF14"/>
+        </svg>
+        <span class="brand-name">Media Grab</span>
+      </div>
+      <button id="btn-options" class="icon-btn" type="button" aria-label="Настройки" title="Настройки">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+      </button>
+    </header>
+
+    <section id="controls" class="controls" aria-label="Фильтры и действия">
+      <div id="tabs" class="tabs" role="tablist" aria-label="Фильтр по типу медиа">
+        <button class="tab is-active is-empty" type="button" role="tab" id="tab-all" data-tab="all" title="Все" aria-selected="true" aria-controls="media-list" tabindex="0"><span class="tab-label">Все</span><span class="tab-count" data-count="all">0</span></button>
+        <button class="tab is-empty" type="button" role="tab" id="tab-video" data-tab="video" title="Видео" aria-selected="false" aria-controls="media-list" tabindex="-1"><span class="tab-label">Видео</span><span class="tab-count" data-count="video">0</span></button>
+        <button class="tab is-empty" type="button" role="tab" id="tab-audio" data-tab="audio" title="Музыка" aria-selected="false" aria-controls="media-list" tabindex="-1"><span class="tab-label">Музыка</span><span class="tab-count" data-count="audio">0</span></button>
+        <button class="tab is-empty" type="button" role="tab" id="tab-image" data-tab="image" title="Картинки" aria-selected="false" aria-controls="media-list" tabindex="-1"><span class="tab-label">Картинки</span><span class="tab-count" data-count="image">0</span></button>
+      </div>
+
+      <div class="search">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.25A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+        <input id="search-input" type="search" placeholder="Поиск по названию или ссылке" aria-label="Поиск по названию или ссылке" autocomplete="off" spellcheck="false">
+      </div>
+
+      <button id="btn-best" class="best-btn" type="button" disabled>
+        <span class="best-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="currentColor"><path d="M11 4h2v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3zM5.5 19a1 1 0 0 1 1-1h11a1 1 0 0 1 0 2h-11a1 1 0 0 1-1-1z"/></svg>
+        </span>
+        <span class="best-text">
+          <span class="best-title">Скачать лучшее</span>
+          <span class="best-sub" id="best-sub"></span>
+        </span>
+      </button>
+      <p id="best-hint" class="best-hint" hidden>Автовыбор выключен в настройках</p>
+    </section>
+
+    <main class="content">
+      <div id="media-list" class="list" role="tabpanel" aria-labelledby="tab-all" tabindex="-1"></div>
+      <p id="filter-empty" class="filter-empty" hidden>Ничего не найдено по этому фильтру</p>
+
+      <div id="empty-state" class="state" hidden>
+        <div class="state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" focusable="false" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+        </div>
+        <p class="state-title">На этой странице медиа не найдено</p>
+        <p class="state-text">Запустите видео или прокрутите страницу — список обновится сам</p>
+      </div>
+
+      <div id="unavailable" class="state" hidden>
+        <div class="state-icon state-icon-warn" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" focusable="false" fill="currentColor"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 7a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM11 11h2v6h-2z"/></svg>
+        </div>
+        <p class="state-title">На этой странице недоступно</p>
+        <p class="state-text">Расширение не работает на служебных страницах браузера (например, about:*). Откройте обычную страницу с видео, музыкой или картинками.</p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-note">Всё локально · <span id="version-label">v1.0.0</span></span>
+      <button id="btn-options-footer" class="link-btn" type="button">Настройки</button>
+    </footer>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="../lib/shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

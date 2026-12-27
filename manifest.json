@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Media Grab — видео, музыка и картинки",
+  "short_name": "Media Grab",
+  "version": "1.0.0",
+  "description": "Скачивание видео, музыки и картинок со страницы: выбор качества, автовыбор лучшего, HLS-потоки. Всё локально.",
+  "icons": { "48": "icons/icon-48.png", "96": "icons/icon-96.png", "128": "icons/icon-128.png" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "media-grab@pythonistavp2",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["downloads", "storage", "tabs", "webRequest", "notifications"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "scripts": ["lib/shared.js", "background.js"] },
+  "action": { "default_title": "Media Grab", "default_popup": "popup/popup.html", "default_area": "navbar", "default_icon": { "48": "icons/icon-48.png", "96": "icons/icon-96.png" } },
+  "options_ui": { "page": "options/options.html", "open_in_tab": true },
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["lib/shared.js", "content/media-scanner.js"], "run_at": "document_idle", "all_frames": true }]
+}

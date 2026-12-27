@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Настройки — Media Grab</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="mg-logo-ring" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5bff3f"/>
+                <stop offset="1" stop-color="#1fbf10"/>
+              </linearGradient>
+            </defs>
+            <circle cx="16" cy="16" r="13.2" fill="rgba(57,255,20,0.07)" stroke="url(#mg-logo-ring)" stroke-width="2"/>
+            <path d="M16 8.5v10.4l3.4-3.4 1.8 1.8L16 22.8l-5.2-5.5 1.8-1.8 3.4 3.4V8.5z" fill="#39FF14"/>
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">Media Grab</span>
+            <span class="brand-sub">Настройки</span>
+          </div>
+        </div>
+        <span class="chip-local">Всё хранится локально</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <form id="settings-form" class="sections" novalidate autocomplete="off">
+
+        <section class="section" aria-labelledby="sec-saving">
+          <header class="section-head">
+            <h2 class="section-title" id="sec-saving">Сохранение</h2>
+            <p class="section-desc">Куда и под каким именем сохраняются файлы.</p>
+          </header>
+          <div class="section-body">
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="folder">Папка</label>
+                <p class="row-desc" id="folder-desc">Подпапка в «Загрузках». Пустое поле — сохранять в корень «Загрузок».</p>
+              </div>
+              <div class="row-control">
+                <input class="input" id="folder" name="folder" type="text" placeholder="Media Grab" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="folder-desc">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="askWhereToSave">Спрашивать, куда сохранять</label>
+                <p class="row-desc" id="askWhereToSave-desc">Показывать диалог «Сохранить как» при каждой загрузке.</p>
+              </div>
+              <div class="row-control">
+                <input class="switch" id="askWhereToSave" name="askWhereToSave" type="checkbox" role="switch" aria-describedby="askWhereToSave-desc">
+              </div>
+            </div>
+
+            <div class="row row-column">
+              <div class="row-text">
+                <label class="row-title" for="filenameTemplate">Шаблон имени файла</label>
+                <p class="row-desc" id="filenameTemplate-desc">Доступные токены: <code>{name}</code>, <code>{quality}</code>, <code>{domain}</code>, <code>{date}</code>. Нажмите на токен, чтобы вставить его в шаблон.</p>
+              </div>
+              <div class="row-control row-control-wide">
+                <input class="input input-wide" id="filenameTemplate" name="filenameTemplate" type="text" placeholder="{name}_{quality}" maxlength="100" autocomplete="off" spellcheck="false" aria-describedby="filenameTemplate-desc">
+                <div class="tokens" id="token-chips">
+                  <button class="token" type="button" data-token="{name}" aria-label="Вставить токен {name}">{name}</button>
+                  <button class="token" type="button" data-token="{quality}" aria-label="Вставить токен {quality}">{quality}</button>
+                  <button class="token" type="button" data-token="{domain}" aria-label="Вставить токен {domain}">{domain}</button>
+                  <button class="token" type="button" data-token="{date}" aria-label="Вставить токен {date}">{date}</button>
+                </div>
+                <div class="preview" aria-live="polite">
+                  <span class="preview-label">Пример имени файла:</span>
+                  <code class="preview-value" id="filename-preview"></code>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-quality">
+          <header class="section-head">
+            <h2 class="section-title" id="sec-quality">Качество и автовыбор</h2>
+            <p class="section-desc">Какую дорожку возьмёт кнопка «Скачать лучшее».</p>
+          </header>
+          <div class="section-body">
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="autoBest">Автовыбор лучшего качества</label>
+                <p class="row-desc" id="autoBest-desc">Показывать в popup кнопку «Скачать лучшее» с подсказкой, что именно будет скачано.</p>
+              </div>
+              <div class="row-control">
+                <input class="switch" id="autoBest" name="autoBest" type="checkbox" role="switch" aria-describedby="autoBest-desc">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="preferredQuality">Предпочитаемое качество</label>
+                <p class="row-desc" id="preferredQuality-desc">Для видео и HLS-потоков. Если выбранного качества нет, берётся ближайшее.</p>
+              </div>
+              <div class="row-control">
+                <span class="select-wrap">
+                  <select class="select" id="preferredQuality" name="preferredQuality" aria-describedby="preferredQuality-desc">
+                    <option value="best">Лучшее</option>
+                    <option value="2160">2160p (4K)</option>
+                    <option value="1440">1440p (2K)</option>
+                    <option value="1080">1080p</option>
+                    <option value="720">720p</option>
+                    <option value="480">480p</option>
+                    <option value="360">360p</option>
+                  </select>
+                </span>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="preferredAudioFormat">Формат музыки</label>
+                <p class="row-desc" id="preferredAudioFormat-desc">Без конвертации — выбирается подходящая дорожка.</p>
+              </div>
+              <div class="row-control">
+                <span class="select-wrap">
+                  <select class="select" id="preferredAudioFormat" name="preferredAudioFormat" aria-describedby="preferredAudioFormat-desc">
+                    <option value="any">Любой</option>
+                    <option value="mp3">MP3</option>
+                    <option value="m4a">M4A</option>
+                    <option value="ogg">OGG</option>
+                    <option value="opus">OPUS</option>
+                    <option value="wav">WAV</option>
+                    <option value="flac">FLAC</option>
+                  </select>
+                </span>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="musicFirst">Музыка в приоритете</label>
+                <p class="row-desc" id="musicFirst-desc">Если на странице есть аудио, «Скачать лучшее» возьмёт музыку, а не видео.</p>
+              </div>
+              <div class="row-control">
+                <input class="switch" id="musicFirst" name="musicFirst" type="checkbox" role="switch" aria-describedby="musicFirst-desc">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-show">
+          <header class="section-head">
+            <h2 class="section-title" id="sec-show">Что показывать</h2>
+            <p class="section-desc">Какие находки попадают в список popup.</p>
+          </header>
+          <div class="section-body">
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="showImages">Картинки</label>
+                <p class="row-desc" id="showImages-desc">Показывать изображения со страницы.</p>
+              </div>
+              <div class="row-control">
+                <input class="switch" id="showImages" name="showImages" type="checkbox" role="switch" aria-describedby="showImages-desc">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="showNetwork">Медиа из сети</label>
+                <p class="row-desc" id="showNetwork-desc">Показывать видео, музыку и потоки, перехваченные из сетевых запросов (даже если их нет в разметке).</p>
+              </div>
+              <div class="row-control">
+                <input class="switch" id="showNetwork" name="showNetwork" type="checkbox" role="switch" aria-describedby="showNetwork-desc">
+              </div>
+            </div>
+
+            <div class="row" id="row-minImageSize">
+              <div class="row-text">
+                <label class="row-title" for="minImageSize">Минимальный размер картинки, px</label>
+                <p class="row-desc" id="minImageSize-desc">Картинки меньше этого размера (иконки, пиксели) скрываются. От 32 до 1024.</p>
+              </div>
+              <div class="row-control">
+                <input class="input input-number" id="minImageSize" name="minImageSize" type="number" min="32" max="1024" step="8" inputmode="numeric" aria-describedby="minImageSize-desc">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-notify">
+          <header class="section-head">
+            <h2 class="section-title" id="sec-notify">Уведомления</h2>
+            <p class="section-desc">Сообщения браузера о загрузках.</p>
+          </header>
+          <div class="section-body">
+            <div class="row">
+              <div class="row-text">
+                <label class="row-title" for="notifications">Сообщать о готовности загрузки</label>
+                <p class="row-desc" id="notifications-desc">Показывать системное уведомление, когда файл скачан или произошла ошибка.</p>
+              </div>
+              <div class="row-control">
+                <input class="switch" id="notifications" name="notifications" type="checkbox" role="switch" aria-describedby="notifications-desc">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="sec-reset">
+          <div class="section-body section-body-reset">
+            <div class="reset-row">
+              <div class="row-text">
+                <h2 class="section-title" id="sec-reset">Сброс настроек</h2>
+                <p class="row-desc" id="reset-desc">Вернуть папку, шаблон имени и параметры автовыбора к значениям по умолчанию.</p>
+              </div>
+              <button class="btn btn-outline" id="btn-reset" type="button" aria-describedby="reset-desc">Сбросить настройки</button>
+            </div>
+            <div class="confirm" id="reset-confirm" role="alertdialog" aria-labelledby="reset-confirm-title" aria-describedby="reset-confirm-text" hidden>
+              <div class="confirm-text">
+                <p class="confirm-title" id="reset-confirm-title">Сбросить все настройки?</p>
+                <p class="confirm-desc" id="reset-confirm-text">Папка, шаблон имени и параметры автовыбора вернутся к значениям по умолчанию. Файлы в «Загрузках» это не затронет.</p>
+              </div>
+              <div class="confirm-actions">
+                <button class="btn btn-danger" id="btn-reset-confirm" type="button">Сбросить</button>
+                <button class="btn btn-ghost" id="btn-reset-cancel" type="button">Отмена</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </form>
+    </main>
+
+    <footer class="footer">
+      <span>Media Grab <span id="version-label">v1.0.0</span> · MIT · pythonistavp2</span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span>Всё хранится локально</span>
+    </footer>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="../lib/shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Media Grab fixture</title>
+  <style>
+    .hero { background-image: url("/img/hero.jpg"); }
+    .plain { color: red; }
+  </style>
+</head>
+<body>
+  <!-- видео с постером и source -->
+  <video id="v1" poster="/img/poster.jpg" width="1280" height="720">
+    <source src="media/clip_720.mp4" type="video/mp4" data-quality="720p">
+    <source src="media/clip_1080.webm" type="video/webm" data-res="1920x1080" data-title="Клип">
+  </video>
+
+  <!-- видео с blob:-ссылкой -->
+  <video id="v2" src="blob:https://example.test/11111111-2222-3333-4444-555555555555"></video>
+
+  <!-- аудио -->
+  <audio id="a1" src="/media/song.mp3"></audio>
+  <audio id="a2"><source src="/media/voice_opus.opus" type="audio/ogg"></audio>
+
+  <!-- картинка с srcset -->
+  <img id="i1" src="/img/photo-480.jpg" srcset="/img/photo-480.jpg 480w, /img/photo-960.jpg 960w" width="960" height="640" alt="Фото">
+
+  <!-- мелкая иконка (фильтр minImageSize) -->
+  <img id="i2" src="/img/icon-16.png" width="16" height="16">
+
+  <!-- гифка 80×80: фильтр не режет -->
+  <img id="i3" src="/img/anim.gif" width="80" height="80">
+
+  <!-- очень мелкая гифка — режется -->
+  <img id="i4" src="/img/pixel.gif" width="1" height="1">
+
+  <!-- ленивая картинка через data-src -->
+  <img id="i5" data-src="/img/lazy-800.jpg" width="800" height="600">
+
+  <!-- картинка без расширения: вид определяем по тегу -->
+  <img id="i6" src="/api/photo?id=42" width="400" height="300">
+
+  <!-- data:-картинка игнорируется -->
+  <img id="i7" src="data:image/png;base64,iVBORw0KGgo=" width="500" height="500">
+
+  <!-- picture -->
+  <picture>
+    <source srcset="/img/hero-800.webp 800w, /img/hero-1600.webp 1600w" type="image/webp">
+    <source src="/img/hero-alt.jpg">
+    <img id="i8" src="/img/hero-fallback.jpg" width="1600" height="900">
+  </picture>
+
+  <!-- ссылки -->
+  <a id="l1" href="/downloads/track.mp3" download="Мой трек.mp3">Скачать трек</a>
+  <a id="l2" href="streams/live.m3u8">Поток</a>
+  <a id="l3" href="/files/movie.mp4">Фильм</a>
+  <a id="l4" href="/docs/readme.pdf">PDF</a>
+  <a id="l5" href="/page/other.html">Страница</a>
+
+  <!-- CSS-фон в style -->
+  <div id="bg1" style="background-image: url('/img/banner.jpg')">Баннер</div>
+  <div id="bg2" style="background: #000 url(&quot;/img/bg2.png&quot;) no-repeat">Фон 2</div>
+  <!-- svg-фон не считается картинкой -->
+  <div id="bg3" style="background-image: url('/img/sprite.svg')">SVG-фон</div>
+  <!-- CSS-фон из таблицы стилей -->
+  <div id="bg4" class="hero">Герой</div>
+
+  <!-- ещё одно видео с blob: (в тесте ему выставим srcObject — должно исчезнуть из выдачи) -->
+  <video id="v3" src="blob:https://example.test/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"></video>
+</body>
+</html>

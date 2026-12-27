@@ -1,0 +1,79 @@
+name: Release
+
+# Запуск по тегу вида v1.0.0: проверка, сборка, отправка в AMO (listed) и GitHub Release.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install web-ext
+        run: npm install --global web-ext
+
+      # jsdom нужен только юнит-тестам; ставим во временный каталог, чтобы не мусорить в репозитории
+      - name: Install test dependencies
+        run: npm install --prefix "$RUNNER_TEMP/testdeps" --no-package-lock jsdom
+
+      - name: Unit tests
+        env:
+          NODE_PATH: ${{ runner.temp }}/testdeps/node_modules
+        run: node --test tests/unit/
+
+      # Служебные файлы репозитория (инструменты, тесты, документация, описание для AMO)
+      # в пакет не входят: в архив попадает только то, что нужно Firefox.
+      - name: Lint
+        run: >-
+          web-ext lint --source-dir . --output text
+          --ignore-files "tools/**" "tools" "tests/**" "tests" "store/**" "store"
+          "SPEC.md" "README.md" "LICENSE"
+
+      - name: Build
+        run: >-
+          web-ext build --source-dir . --artifacts-dir web-ext-artifacts --overwrite-dest
+          --ignore-files "tools/**" "tools" "tests/**" "tests" "store/**" "store"
+          "SPEC.md" "README.md" "LICENSE"
+
+      # Отправляет версию в AMO (listed) и завершается сразу после загрузки:
+      # подписанный .xpi появится в профиле AMO только после одобрения ревьюером.
+      # Ключи берутся из секретов репозитория (Settings → Secrets and variables → Actions).
+      - name: Sign and submit to AMO (listed)
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: >-
+          web-ext sign
+          --channel=listed
+          --source-dir .
+          --artifacts-dir web-ext-artifacts
+          --ignore-files "tools/**" "tools" "tests/**" "tests" "store/**" "store"
+          "SPEC.md" "README.md" "LICENSE"
+          --approval-timeout 0
+          --api-key "$WEB_EXT_API_KEY"
+          --api-secret "$WEB_EXT_API_SECRET"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          assets=(web-ext-artifacts/*.xpi web-ext-artifacts/*.zip)
+          if [ ${#assets[@]} -eq 0 ]; then
+            echo "Нет файлов для релиза в web-ext-artifacts/" >&2
+            exit 1
+          fi
+          gh release create "$TAG" "${assets[@]}" --generate-notes --title "Media Grab $TAG"
